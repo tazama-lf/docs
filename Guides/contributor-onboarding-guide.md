@@ -275,7 +275,7 @@ If your team is planning to make a large number of changes across the Tazama pla
 
 - Event Adjudicator (doc) - <https://github.com/tazama-lf/docs/blob/dev/Product/event-adjudicator.md>
 
-- Tazama Stack (repo) - [https://github.com/frmscoe/tazama-stack](https://github.com/frmscoe/tazama-stack)
+- Tazama Stack (repo) - [https://github.com/tazama-lf/tazama-stack](https://github.com/tazama-lf/tazama-stack)
 
 - Postman (repo) - [https://github.com/tazama-lf/postman](https://github.com/tazama-lf/postman)
 

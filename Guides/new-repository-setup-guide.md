@@ -95,12 +95,19 @@ Before applying classic protection, add the repository to the organization `dev`
 
 ```bash
 gh api orgs/tazama-lf/rulesets --jq '.[] | "\(.id) \(.name)"'      # find the ruleset id
-gh api orgs/tazama-lf/rulesets/<id> > ruleset.json                  # then edit the include list
-gh api -X PUT orgs/tazama-lf/rulesets/<id> --input ruleset-put.json # body: name, target, enforcement, bypass_actors, conditions, rules
+gh api orgs/tazama-lf/rulesets/<id> --jq '{name, target, enforcement, bypass_actors, conditions, rules}' > ruleset-put.json
+# edit ruleset-put.json: append "<repo>" to conditions.repository_name.include
+gh api -X PUT orgs/tazama-lf/rulesets/<id> --input ruleset-put.json
 gh api repos/tazama-lf/<repo>/rules/branches/dev                    # confirm the pull_request rule now applies
 ```
 
 Then apply branch protection using the single-repository script bundled with this repository, [`scripts/apply-branch-protection.js`](../scripts/apply-branch-protection.js), or configure the rules manually through the GitHub UI. The script targets the `tazama-lf` organization by default (override with `--org`), creates the `dev` and `main` branches if they are missing, preserves existing required status checks, and re-enables required signed commits after each update. Where the `dev` ruleset already requires reviews on `dev`, the script adds no classic review rule to `dev`.
+
+The scripts live in the `tazama-lf/docs` repository, not in the new repository. Run the commands in this section and in [6. Assign Team Access](#6-assign-team-access) from the root of your local `tazama-lf/docs` clone:
+
+```bash
+cd <path-to>/docs
+```
 
 Run a dry-run first (the default), review the planned changes, then apply:
 
@@ -160,7 +167,7 @@ echo '["ahmad-paysys"]' | gh api -X POST repos/tazama-lf/<repo>/branches/dev/pro
 
 Every new repository must be added to the following teams. Use the single-repository script bundled with this repository, [`scripts/assign-team-access.js`](../scripts/assign-team-access.js), or configure access through the GitHub UI (repository Settings -> Collaborators and teams). The script targets the `tazama-lf` organization by default (override with `--org`) and applies the team template below; the template is authoritative, so a team whose current permission differs is reported and corrected.
 
-Run a dry-run first (the default), review the planned changes, then apply:
+Run the script from the root of your local `tazama-lf/docs` clone, as in section 5. Run a dry-run first (the default), review the planned changes, then apply:
 
 ```bash
 # Dry-run (default) - reports what would change, makes no changes
@@ -214,7 +221,14 @@ env:
 
 ### 7.3. Trigger and Verify the First Sync
 
-The sync runs automatically when the pull request merges to `dev` in `tazama-lf/workflows`, or can be run on demand from the Actions tab using "Run workflow". After it completes, confirm in the new repository:
+The sync runs automatically when the pull request merges to `dev` in `tazama-lf/workflows`, or can be run on demand from the Actions tab using "Run workflow". The sync does not write the workflow files to the new repository directly. Instead, the sync opens two pull requests in the new repository:
+
+- `sync-workflows-update` -> `dev`
+- `sync-workflows-update-main` -> `main`
+
+Review and merge both pull requests. The `main` branch is locked, so temporarily unlock `main` to merge its sync pull request, then re-lock `main` (see the `main` branch warning in [5. Apply Branch Protection](#5-apply-branch-protection)).
+
+After both pull requests are merged, confirm in the new repository:
 
 - [ ] A `.github/workflows/` folder is populated with the common workflows.
 - [ ] Shared tooling configuration from `config-templates/` has landed where applicable.
