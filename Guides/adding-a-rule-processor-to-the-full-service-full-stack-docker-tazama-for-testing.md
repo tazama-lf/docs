@@ -11,7 +11,7 @@ This guide is specific to the Windows 10 operating system.
 
 Set up your development environment as recommended in the [Tazama Contribution Guide](../Community/Tazama-Contribution-Guide.md#32-setting-up-the-development-environment).
 
-Set up the full-service, full-stack deployment of Tazama via Docker Compose as recommended in the [Full Service Tazama Stack](./full-service-full-stack-docker-tazama.mdfull-service) guide.
+Set up the full-service, full-stack deployment of Tazama via Docker Compose as recommended in the [Tazama Stack core README](https://github.com/tazama-lf/tazama-stack/blob/dev/core/README.md) (option 3, Full-service).
 
 If you followed these guides to their conclusion, you should have a fully functional implementation of Tazama running in Docker on your local machine.
 
