@@ -9,7 +9,7 @@ Describe what this component does and where it sits in the Tazama platform.
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 22.12+
 - npm configured for the `@tazama-lf` GitHub Packages registry (see `.npmrc`)
 - A `GH_TOKEN` with `read:packages` to install `@tazama-lf/*` dependencies
 
@@ -23,7 +23,7 @@ npm test
 
 ## Configuration
 
-Copy `.env.template` to `.env` and populate the values for your environment.
+For a service repository, copy `.env.template` to `.env` and populate the values for your environment. Delete this section from a library repository README, because library repositories have no `.env.template`.
 
 ## Contributing
 

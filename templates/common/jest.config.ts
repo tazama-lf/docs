@@ -51,6 +51,9 @@ const config: Config.InitialOptions = {
   // The test environment that will be used for testing
   testEnvironment: 'node',
 
+  // Compiled output in build/ mirrors src/, so exclude it from test discovery
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/build/'],
+
   // A preset that is used as a base for Jest's configuration
   preset: 'ts-jest',
 };
