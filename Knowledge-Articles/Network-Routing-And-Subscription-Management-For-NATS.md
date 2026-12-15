@@ -28,7 +28,7 @@ This document provides a comprehensive guide on the implementation of a network 
     - [4.2 Typology Identifier as Subject](#42-typology-identifier-as-subject)
     - [4.3 Publishing Subject for CMS Integration](#43-publishing-subject-for-cms-integration)
     - [4.4 Deployment/Restart](#44-deploymentrestart)
-  - [5. General Note on Channels](#5-general-note-on-channels)
+  - [5. General Note on Typology Aggregation](#5-general-note-on-typology-aggregation)
 
 
 ## 1. CRSP
@@ -95,16 +95,18 @@ This document provides a comprehensive guide on the implementation of a network 
 
 ### 4.3 Publishing Subject for CMS Integration
 
-- Set up the publishing subject for Case Management Integration (cms) to which the Event Adjudicator will publish and CMS will subscribe.
+- The Event Adjudicator publishes evaluation results to the subject named by its `ALERT_PRODUCER` setting. When `ALERT_DESTINATION` is `tenant`, the Event Adjudicator appends the tenant identifier to the subject (`<ALERT_PRODUCER>-<tenantId>`).
+- Subscribe the Case Management System (CMS) to the same subject that the Event Adjudicator publishes to, including the tenant suffix for a tenant destination.
+- `SUPPRESS_ALERTS` and `ALERTS_ONLY` control whether the Event Adjudicator publishes results, and whether results with a "NALT" status are included.
 
 ### 4.4 Deployment/Restart
 
 - When the Event Adjudicator is deployed/started/restarted, perform the necessary setup for subscription and publishing subjects.
 
-## 5. General Note on Channels
+## 5. General Note on Typology Aggregation
 
-- Channel resolution occurs in the Event Adjudicator.
 - Typology results are published to individual typology subjects and collected by the Event Adjudicator.
-- Organize typology results into channels defined in the network map.
+- The Event Adjudicator aggregates the typology results for a transaction against the typologies listed in the network map message (`networkMap.messages[0].typologies`). The network map no longer groups typologies into channels.
+- Once a result has been received for every typology in the network map message, the Event Adjudicator concludes the evaluation of the transaction.
 
 This documentation serves as a comprehensive guide for implementing and maintaining the network routing and subscription management system, ensuring seamless communication among the components based on the network map.

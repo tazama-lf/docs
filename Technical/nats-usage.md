@@ -88,9 +88,9 @@ Tazama processors use the destination processor's name as the subject. The excep
 | `sub-rule-[name]-[version]` | event-director | rule-processors | Protobuf |
 | `pub-rule-[name]-[version]` | rule-processors | typology-processor | Protobuf |
 | `typology-[cfg]` | typology-processor | event-adjudicator | Protobuf |
-| `[PRODUCER_STREAM]` | event-adjudicator | N/A | Protobuf |
+| `[ALERT_PRODUCER]` | event-adjudicator | N/A | Protobuf |
 
-The event-adjudicator will use the `SUPPRESS_ALERTS` variable to check whether it needs to publish the message after processing. If this variable evaluates to false, then the event-adjudicator publishes the message to the subject specified by the processor's `PRODUCER_STREAM` environment variable
+The event-adjudicator uses the `SUPPRESS_ALERTS` and `ALERTS_ONLY` variables to decide whether to publish the evaluation result after processing. If `SUPPRESS_ALERTS` is false, the event-adjudicator publishes results with an "ALRT" status, and also results with a "NALT" status unless `ALERTS_ONLY` is true. The event-adjudicator publishes to the subject specified by its `ALERT_PRODUCER` environment variable, with the tenant identifier appended (`[ALERT_PRODUCER]-[tenantId]`) when `ALERT_DESTINATION` is `tenant`.
 
 ### Wireformat
 
