@@ -28,7 +28,7 @@ Each rule executes as a discrete and bespoke function in the evaluation process.
 
 The Typology Processor is a single and centralized configuration-driven processing function that calculates a typology score for any and every typology in the system based on the incoming rule results for a typology, the Network Sub-map that defines the rules that roll up into a typology and a typology logic statement or "expression" that defines how the rules are to be composed into a typology score.
 
-Once each typology has been scored, the result of the typology will be passed to the Transaction Aggregation and Decisioning Processor (TADProc) which will check each typology result as it is delivered for any immediate workflow triggers. 
+Once each typology has been scored, the result of the typology will be passed to the Event Adjudicator which will check each typology result as it is delivered for any immediate workflow triggers. 
 
 ## Typology Processor Context
 
@@ -160,7 +160,7 @@ For each beneficiary typology with a complete set of rule results, and using the
 
 ### 5.7. Submit typology results
 
-Once the calculation of the typology score is complete, the Typology Processor must pass the typology result, including the transaction information, Network Sub-map, typology results and rule results to the Transaction Aggregation and Decisioning Processor.
+Once the calculation of the typology score is complete, the Typology Processor must pass the typology result, including the transaction information, Network Sub-map, typology results and rule results to the Event Adjudicator.
 
 ### 5.8 A note on typology interdiction
 

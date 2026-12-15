@@ -272,7 +272,7 @@ sequenceDiagram
   participant efrup as Event Flow<BR> Rule Processor
   participant tp as Typology Processor
   participant relay_interdict as Relay Service<BR> (interdiction)
-  participant tadproc as TADProc 
+  participant adjudicator as Event Adjudicator 
   participant relay_alert as Relay Service <BR> (alert)
 
   dsfp->>tms: evaluateTransaction()
@@ -307,8 +307,8 @@ sequenceDiagram
         tp->>relay_interdict: sendInterdiction() 
       end
     end
-  tp->>tadproc: sendTypologyResult()
+  tp->>adjudicator: sendTypologyResult()
   alt any typology status = review
-      tadproc->>relay_alert: sendAlert()
+      adjudicator->>relay_alert: sendAlert()
   end
 ```

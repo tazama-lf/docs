@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Transaction Aggregation and Decisioning Processor (TADProc)
+# Event Adjudicator
 
 ## Introduction
 
@@ -14,11 +14,11 @@ Each rule executes as a discrete and bespoke function in the evaluation process.
 
 The Typology Processor is a single and centralized configuration-driven processing function that calculates a typology score for any and every typology in the platform based on the incoming rule results for a typology, the Network Sub-map that defines the rules that roll up into a typology and a typology logic statement or "expression" that defines how the rules are to be composed into a typology score.
 
-Once each typology has been scored, the result of the typology will be passed to the Transaction Aggregation and Decisioning Processor (TADProc) which will check each typology result as it is delivered for any immediate workflow triggers. The TADProc will alert the CMS of any typologies that warrant investigation.
+Once each typology has been scored, the result of the typology will be passed to the Event Adjudicator which will check each typology result as it is delivered for any immediate workflow triggers. The Event Adjudicator will alert the CMS of any typologies that warrant investigation.
 
-## Transaction Aggregation and Decisioning Processor Context
+## Event Adjudicator Context
 
-![TADProc context](../images/tazama-context-tadproc.png)
+![Event Adjudicator context](../images/tazama-context-tadproc.png)
 
 #### 7.1 Read transaction configuration
 
@@ -26,13 +26,13 @@ The system provides three specific opportunities to take action in response to a
 
 1. During the scoring of the typology itself
 
-2. During the aggregation of the typology score with other typology scores in the TADProc
+2. During the aggregation of the typology score with other typology scores in the Event Adjudicator
 
-3. During conclusion of the transaction evaluation in the TADProc
+3. During conclusion of the transaction evaluation in the Event Adjudicator
 
-Where interdiction is required, either option 1 and 2 above is the most suitable to satisfy requirements for urgency and immediacy. Where interdiction is not required, evaluation of the typology is still required to determine if an investigation is warranted, but not as urgently. The evaluation for investigation purposes only can be performed in the TADProc on the conclusion of the transaction evaluation.
+Where interdiction is required, either option 1 and 2 above is the most suitable to satisfy requirements for urgency and immediacy. Where interdiction is not required, evaluation of the typology is still required to determine if an investigation is warranted, but not as urgently. The evaluation for investigation purposes only can be performed in the Event Adjudicator on the conclusion of the transaction evaluation.
 
-The TADProc must retrieve the typology triggers from the Tazama configuration so that the TADProc can determine if any of the typologies results warrant an investigation.
+The Event Adjudicator must retrieve the typology triggers from the Tazama configuration so that the Event Adjudicator can determine if any of the typologies results warrant an investigation.
 
 ##### 7.2 The typology configuration
 
@@ -57,7 +57,7 @@ If all typology results had been received, the typology processor evaluate each 
 
 ##### 7.4 Create investigation case
 
-If any typology `review` flag is `true`, the TADProc will trigger a review message in JSON format to an adjacent Case Management System to flag the transaction for review.
+If any typology `review` flag is `true`, the Event Adjudicator will trigger a review message in JSON format to an adjacent Case Management System to flag the transaction for review.
 
 The outgoing alert message contains:
 
@@ -146,4 +146,4 @@ Sample output message:
 
 #### 7.5 Write transaction results
 
-If all typology results had been received and processed by the TADProc, the TADProc must write the transaction result to the transaction history database.
+If all typology results had been received and processed by the Event Adjudicator, the Event Adjudicator must write the transaction result to the transaction history database.

@@ -144,7 +144,7 @@ cd tazama-stack
 Execute the following command to restart the core processors:
 
 ```
-docker restart tazama-ed-1 tazama-tp-1 tazama-tadp-1
+docker restart tazama-ed-1 tazama-tp-1 tazama-core-event-adjudicator-1
 ```
 
 **Output:**

@@ -30,7 +30,7 @@ stateDiagram
         TMS --> EventDirector
         EventDirector --> RuleProcessor/EventFlow
         RuleProcessor/EventFlow --> TypologyProcessor
-        TypologyProcessor --> TransactionAggregationDecisioningProcessor
+        TypologyProcessor --> EventAdjudicator
 
         state Logging {
             Processor --> Sidecar
@@ -87,10 +87,10 @@ Tazama processors use the destination processor's name as the subject. The excep
 | `event-director` | transaction-monitoring-service | event-director | Protobuf |
 | `sub-rule-[name]-[version]` | event-director | rule-processors | Protobuf |
 | `pub-rule-[name]-[version]` | rule-processors | typology-processor | Protobuf |
-| `typology-[cfg]` | typology-processor | transaction-aggregation-decisioning-processor | Protobuf |
-| `[PRODUCER_STREAM]` | transaction-aggregation-decisioning-processor | N/A | Protobuf |
+| `typology-[cfg]` | typology-processor | event-adjudicator | Protobuf |
+| `[PRODUCER_STREAM]` | event-adjudicator | N/A | Protobuf |
 
-The transaction-aggregation-decisioning-processor will use the `SUPPRESS_ALERTS` variable to check whether it needs to publish the message after processing. If this variable evaluates to false, then the transaction-aggregation-decisioning-processor publishes the message to the subject specified by the processor's `PRODUCER_STREAM` environment variable
+The event-adjudicator will use the `SUPPRESS_ALERTS` variable to check whether it needs to publish the message after processing. If this variable evaluates to false, then the event-adjudicator publishes the message to the subject specified by the processor's `PRODUCER_STREAM` environment variable
 
 ### Wireformat
 

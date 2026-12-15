@@ -13,7 +13,7 @@ The sections below provide a brief overview of the Tazama system, with links to 
   - [3.2. Event Director](#32-event-director)
   - [3.3. Rule Processors](#33-rule-processors)
   - [3.4. Typology Processor](#34-typology-processor)
-  - [3.5. Transaction Aggregation and Decisioning Processor (TADProc)](#35-transaction-aggregation-and-decisioning-processor-tadproc)
+  - [3.5. Event Adjudicator](#35-event-adjudicator)
 
 # 1.  What is Tazama
 
@@ -54,7 +54,7 @@ The Tazama system has a number of key components that have been selected and arc
  - Event Director
  - Rules Processor
  - Typology Processor
- - Transaction Aggregator and Decision Processor (TADProc)
+ - Event Adjudicator
 
 ![Tazama Core Processors](/images/tazama-core-components.png)
 
@@ -124,12 +124,12 @@ Further information on the role of the Typology Processor is available on the [T
 
 <div style="text-align: right"><a href="#top">Top</a></div>
 
-## 3.5. Transaction Aggregation and Decisioning Processor (TADProc)
+## 3.5. Event Adjudicator
 
 The final assessment step is to consolidate all the results from all the typologies and persist the results by writing the transaction evaluation results to the database. If any typologies are breached, the completed evaluation results can be routed to a Case Management System for investigation.
 
 The Tazama system does not currently integrate with an existing Case Management System, but does have the capability to submit the transaction evaluation results in JSON format to an external system. An implementer will be able to use this JSON output to pass an alert to the FSP's existing Case Management or Ticket Management systems.
 
-Further information on the role of the Transaction Aggregator and Decision Processor (TADProc) is available on the [Transaction Aggregation and Decisioning Processor (TADProc)](/Product/transaction-aggregation-and-decisioning-processor.md) page.
+Further information on the role of the Event Adjudicator is available on the [Event Adjudicator](/Product/event-adjudicator.md) page.
 
 <div style="text-align: right"><a href="#top">Top</a></div>

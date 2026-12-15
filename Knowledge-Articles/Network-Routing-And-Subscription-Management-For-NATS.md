@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document provides a comprehensive guide on the implementation of a network routing and subscription management system. The solution addresses the requirements outlined in the ticket issue, focusing on the CRSP, rule processors, typology processor, and TADProc. The implementation ensures dynamic subject creation, subscription setup, and efficient communication between the components based on the network map.
+This document provides a comprehensive guide on the implementation of a network routing and subscription management system. The solution addresses the requirements outlined in the ticket issue, focusing on the CRSP, rule processors, typology processor, and the Event Adjudicator. The implementation ensures dynamic subject creation, subscription setup, and efficient communication between the components based on the network map.
 
 ## Table of Contents
 
@@ -23,7 +23,7 @@ This document provides a comprehensive guide on the implementation of a network 
     - [3.3 Subscription to Rule Subjects](#33-subscription-to-rule-subjects)
     - [3.4 Deployment/Restart](#34-deploymentrestart)
     - [3.5 Interdiction](#35-interdiction)
-  - [4. TADProc](#4-tadproc)
+  - [4. Event Adjudicator](#4-event-adjudicator)
     - [4.1 Subscription to Typology Subjects](#41-subscription-to-typology-subjects)
     - [4.2 Typology Identifier as Subject](#42-typology-identifier-as-subject)
     - [4.3 Publishing Subject for CMS Integration](#43-publishing-subject-for-cms-integration)
@@ -83,7 +83,7 @@ This document provides a comprehensive guide on the implementation of a network 
 
 - Publish typology results to the cms subject when interdiction is required.
 
-## 4. TADProc
+## 4. Event Adjudicator
 
 ### 4.1 Subscription to Typology Subjects
 
@@ -95,16 +95,16 @@ This document provides a comprehensive guide on the implementation of a network 
 
 ### 4.3 Publishing Subject for CMS Integration
 
-- Set up the publishing subject for Case Management Integration (cms) to which TADProc will publish and CMS will subscribe.
+- Set up the publishing subject for Case Management Integration (cms) to which the Event Adjudicator will publish and CMS will subscribe.
 
 ### 4.4 Deployment/Restart
 
-- When the TADProc is deployed/started/restarted, perform the necessary setup for subscription and publishing subjects.
+- When the Event Adjudicator is deployed/started/restarted, perform the necessary setup for subscription and publishing subjects.
 
 ## 5. General Note on Channels
 
-- Channel resolution occurs in TADProc.
-- Typology results are published to individual typology subjects and collected by TADProc.
+- Channel resolution occurs in the Event Adjudicator.
+- Typology results are published to individual typology subjects and collected by the Event Adjudicator.
 - Organize typology results into channels defined in the network map.
 
 This documentation serves as a comprehensive guide for implementing and maintaining the network routing and subscription management system, ensuring seamless communication among the components based on the network map.
