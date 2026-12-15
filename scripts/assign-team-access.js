@@ -148,14 +148,16 @@ async function getCurrentPermission(slug) {
   if (r.status === 404) {
     // Distinguish "team has no repo access" from "team does not exist".
     const t = await api('GET', `/orgs/${ORG}/teams/${slug}`);
-    return t.status === 404 ? 'missing-team' : null;
+    if (t.status === 404) return 'missing-team';
+    if (t.status === 200) return null;
+    throw new Error(`cannot read team (HTTP ${t.status})`);
   }
   if (r.status === 204) return 'unknown';       // access exists, no detail returned
   if (r.status === 200) {
     const p = r.body?.permissions || {};
     return p.admin ? 'admin' : p.maintain ? 'maintain' : p.push ? 'push' : p.triage ? 'triage' : 'pull';
   }
-  return null;
+  throw new Error(`cannot read team access (HTTP ${r.status})`);
 }
 
 async function setPermission(slug, permission) {
@@ -188,7 +190,15 @@ async function main() {
   let errors       = false;
 
   for (const { slug, permission } of TEAMS) {
-    const current = await getCurrentPermission(slug);
+    let current;
+    try {
+      current = await getCurrentPermission(slug);
+    } catch (err) {
+      errors = true;
+      results.teams[slug] = { status: 'error', desired: permission, message: err.message };
+      console.log(`  ${slug}: ERROR - ${err.message} - skipped`);
+      continue;
+    }
 
     if (current === 'missing-team') {
       missingTeams = true;
@@ -236,6 +246,7 @@ async function main() {
     fs.writeFileSync(OUTPUT, JSON.stringify(results, null, 2));
     console.log(`\nResults written to ${OUTPUT}`);
   }
+  if (errors || missingTeams) process.exitCode = 1;
 }
 
 main().catch(err => {

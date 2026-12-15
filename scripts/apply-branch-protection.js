@@ -274,18 +274,30 @@ function diffProtection(existing, target) {
   const pr = existing.required_pull_request_reviews;
   const tp = target.required_pull_request_reviews;
   const check = (label, cur, want) => { if (cur !== want) changes.push(`${label}: ${cur} -> ${want}`); };
+  const actors = a => [
+    ...(a?.users || []).map(u => u.login ?? u),
+    ...(a?.teams || []).map(t => t.slug ?? t),
+    ...(a?.apps  || []).map(p => p.slug ?? p),
+  ].join(',');
 
   if (tp) {
     check('required_approving_review_count', pr?.required_approving_review_count ?? 0, tp.required_approving_review_count);
     check('require_code_owner_reviews',      pr?.require_code_owner_reviews ?? false,  tp.require_code_owner_reviews);
     check('dismiss_stale_reviews',           pr?.dismiss_stale_reviews ?? false,       tp.dismiss_stale_reviews);
     check('require_last_push_approval',      pr?.require_last_push_approval ?? false,  tp.require_last_push_approval);
+    check('dismissal_restrictions',          actors(pr?.dismissal_restrictions),       actors(tp.dismissal_restrictions));
+    check('bypass_pull_request_allowances',  actors(pr?.bypass_pull_request_allowances), actors(tp.bypass_pull_request_allowances));
+  }
+  if (target.required_status_checks) {
+    check('required_status_checks.strict', existing.required_status_checks?.strict ?? false, target.required_status_checks.strict);
   }
   check('enforce_admins',                  existing.enforce_admins?.enabled ?? false, target.enforce_admins);
   check('required_conversation_resolution', existing.required_conversation_resolution?.enabled ?? false, target.required_conversation_resolution);
+  check('required_linear_history',         existing.required_linear_history?.enabled ?? false, target.required_linear_history);
   check('allow_force_pushes',              existing.allow_force_pushes?.enabled ?? true, target.allow_force_pushes);
   check('allow_deletions',                 existing.allow_deletions?.enabled ?? true,    target.allow_deletions);
   check('lock_branch',                     existing.lock_branch?.enabled ?? false,       target.lock_branch);
+  check('block_creations',                 existing.block_creations?.enabled ?? false,   target.block_creations);
   const er = existing.restrictions;
   check('push_users', (er?.users || []).map(u => u.login).join(','), (target.restrictions?.users || []).join(','));
   check('push_teams', (er?.teams || []).map(t => t.slug).join(','), (target.restrictions?.teams || []).join(','));
@@ -374,14 +386,23 @@ async function main() {
       const putRes = await putProtection(branch, targetBody);
       if (putRes.status === 200) {
         const sigRes = await enableSignatures(branch);
+        const sigOk  = sigRes.status === 200 || sigRes.status === 201;
         results.branches[branch] = {
-          status:                      'updated',
+          status:                      sigOk ? 'updated' : 'incomplete',
           branch_created:              branchWasCreated,
-          required_signatures_enabled: sigRes.status === 200 || sigRes.status === 201,
+          required_signatures_enabled: sigOk,
+          ...(sigOk ? {} : {
+            signatures_http_status: sigRes.status,
+            signatures_message:     sigRes.body?.message || `HTTP ${sigRes.status}`,
+          }),
           push_restrictions_present:   !!targetBody.restrictions,
           status_checks_present:       !!targetBody.required_status_checks,
         };
-        console.log(`  ${branch}: updated (signatures ${sigRes.status === 200 || sigRes.status === 201 ? 'enabled' : 'NOT enabled'})`);
+        if (sigOk) {
+          console.log(`  ${branch}: updated (signatures enabled)`);
+        } else {
+          console.log(`  ${branch}: INCOMPLETE - protection updated, but signatures NOT enabled (${results.branches[branch].signatures_message}); re-run to retry`);
+        }
       } else {
         const msg = putRes.body?.message || `HTTP ${putRes.status}`;
         results.branches[branch] = { status: 'error', http_status: putRes.status, message: msg };
@@ -405,7 +426,7 @@ async function main() {
     fs.writeFileSync(OUTPUT, JSON.stringify(results, null, 2));
     console.log(`\nResults written to ${OUTPUT}`);
   }
-  if (Object.values(results.branches).some(b => b.status === 'error')) process.exitCode = 1;
+  if (Object.values(results.branches).some(b => b.status === 'error' || b.status === 'incomplete')) process.exitCode = 1;
 }
 
 main().catch(err => {
