@@ -32,7 +32,7 @@ Once each typology has been scored, the result of the typology will be passed to
 
 ## Typology Processor Context
 
-![Typology processor context](../images/tazama-context-typology-processor.png)
+![Typology processor context](../images/tazama-context-typology-processor.drawio.svg)
 
 <div style="text-align: right">
     <a href="#introduction">Top</a>

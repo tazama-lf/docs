@@ -17,7 +17,7 @@
 
 # Rule Processors
 
-![Rule Processor breadcrumbs](../images/tazama-context-ruleprocessors.png)
+![Rule Processor breadcrumbs](../images/tazama-context-ruleprocessors.drawio.svg)
 
 The foundation of the Tazama Transaction Monitoring System is its ability to evaluate incoming transactions for financial crime behavior through the execution of a number of conditional statements (rules) that render a result. Rule evaluations consider specific attributes of the incoming transaction and the historical behavior of the transaction participants.
 

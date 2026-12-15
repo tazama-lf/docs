@@ -18,7 +18,7 @@ Once each typology has been scored, the result of the typology will be passed to
 
 ## Event Adjudicator Context
 
-![Event Adjudicator context](../images/tazama-context-tadproc.png)
+![Event Adjudicator context](../images/tazama-context-event-adjudicator.drawio.svg)
 
 #### 7.1 Read transaction configuration
 
