@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: <repo>
+  namespace: processor
+  labels:
+    app: <repo>
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: <repo>
+  template:
+    metadata:
+      name: <repo>
+      labels:
+        app: <repo>
+      annotations:
+        prometheus.io.scrape: 'false'
+    spec:
+      containers:
+        - name: <repo>
+          image: <registry>/<repo>:<tag>
+          ports:
+            - name: http
+              containerPort: <port>
+              protocol: TCP
+          resources: {}
+          imagePullPolicy: Always
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+      dnsPolicy: ClusterFirst
+      securityContext: {}
+      imagePullSecrets:
+        - name: frmpullsecret
+      schedulerName: default-scheduler
+      enableServiceLinks: false
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  revisionHistoryLimit: 10
+  progressDeadlineSeconds: 600

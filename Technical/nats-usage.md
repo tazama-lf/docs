@@ -30,7 +30,7 @@ stateDiagram
         TMS --> EventDirector
         EventDirector --> RuleProcessor/EventFlow
         RuleProcessor/EventFlow --> TypologyProcessor
-        TypologyProcessor --> TransactionAggregationDecisioningProcessor
+        TypologyProcessor --> EventAdjudicator
 
         state Logging {
             Processor --> Sidecar
@@ -87,10 +87,10 @@ Tazama processors use the destination processor's name as the subject. The excep
 | `event-director` | transaction-monitoring-service | event-director | Protobuf |
 | `sub-rule-[name]-[version]` | event-director | rule-processors | Protobuf |
 | `pub-rule-[name]-[version]` | rule-processors | typology-processor | Protobuf |
-| `typology-[cfg]` | typology-processor | transaction-aggregation-decisioning-processor | Protobuf |
-| `[PRODUCER_STREAM]` | transaction-aggregation-decisioning-processor | N/A | Protobuf |
+| `typology-[cfg]` | typology-processor | event-adjudicator | Protobuf |
+| `[ALERT_PRODUCER]` | event-adjudicator | N/A | Protobuf |
 
-The transaction-aggregation-decisioning-processor will use the `SUPPRESS_ALERTS` variable to check whether it needs to publish the message after processing. If this variable evaluates to false, then the transaction-aggregation-decisioning-processor publishes the message to the subject specified by the processor's `PRODUCER_STREAM` environment variable
+The event-adjudicator uses the `SUPPRESS_ALERTS` and `ALERTS_ONLY` variables to decide whether to publish the evaluation result after processing. If `SUPPRESS_ALERTS` is false, the event-adjudicator publishes results with an "ALRT" status, and also results with a "NALT" status unless `ALERTS_ONLY` is true. The event-adjudicator publishes to the subject specified by its `ALERT_PRODUCER` environment variable, with the tenant identifier appended (`[ALERT_PRODUCER]-[tenantId]`) when `ALERT_DESTINATION` is `tenant`.
 
 ### Wireformat
 

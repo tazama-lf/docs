@@ -115,7 +115,7 @@ If you want to view the source code for the rule processors, you would need to r
 
 The core Tazama services are best deployed via the [Tazama Docker Full-Stack Deployment](https://github.com/tazama-lf/tazama-stack).
 
-The deployment script (tazama.bat for Windows or tazama.sh for macOS/Linux) will guide you through the steps to either deploy the components from GitHub repositories or precompiled DockerHub images.
+The deployment script (`core/tazama-core.bat` for Windows or `core/tazama-core.sh` for macOS/Linux) will guide you through the steps to either deploy the components from GitHub repositories or precompiled DockerHub images.
 
 We recommend that you deploy option 2. Public (DockerHub) deployment if you are just starting out. This deployment will deploy the core services, and two sample rule processors that are hosted in our public GitHub organization.
 
@@ -191,8 +191,9 @@ Follow the steps below to get the `Rule 901` on your operating table.
     > [!NOTE] Very Important!
     > Before you do anything else in your local copy of the repository you should create a new branch. Your own branch, called a "feature branch" will separate your changes from the current release `main` branch and the current active `dev` branch. In Tazama, developers work on their own separate feature branches and then submit their changes via a [pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests). 
 
-    Using `git`, you can create a new branch for your repository to contain your changes:
+    A fresh clone checks out the default `main` branch, but Tazama development happens on `dev`. Switch to `dev` first, then create your branch from `dev`:
     ```
+    git checkout dev
     git checkout -b "your-branch-name-here"
     ```
 
@@ -246,8 +247,9 @@ Change to the repository folder:
 cd rule-executer
 ```
 
-Create a new branch to host your changes:
+Switch to `dev`, then create a new branch to host your changes:
 ```
+git checkout dev
 git checkout -b "your-branch-name-here"
 
 ```
@@ -320,7 +322,7 @@ For this reason, we now need to update the dependency in our rule-executer's `pa
 
     Obviously, there will have to be some changes. The server's instance of the rule processor runs _over there_ and you want your instance of the rule processor to run _over here_.
 
-    Let's shortcut a few steps. We don't want to divert from our task here to walk through the process to clone the server's .env file in excruciating detail, so let's just copy the contents of the deployed [`rule-901.env`](https://github.com/tazama-lf/tazama-stack/blob/dev/env/rule-901.env), and paste it into your new `.env` file in VS Code.
+    Let's shortcut a few steps. We don't want to divert from our task here to walk through the process to clone the server's .env file in excruciating detail, so let's just copy the contents of the deployed [`rule-901.env`](https://github.com/tazama-lf/tazama-stack/blob/dev/core/env/rule-901.env), and paste it into your new `.env` file in VS Code.
 
     In Docker, the services are able to communicate with each other through their container names. For example, the postgres database container can be addressed by other services simply with `postgres`. But because we are trying to connect to the `postgres` container on a completely different computer, and not from within the same Docker network, we need to explicitly talk to the container through the IP address and outward-facing port. The first thing you're going to have to do is find out what the IP address is of your server. We're going to leave that up to you. And if you installed the Tazama full-stack with the default ports, the ports for the services we need here are:
 
@@ -356,7 +358,7 @@ For this reason, we now need to update the dependency in our rule-executer's `pa
     We don't want two versions of the rule processor running at the same time in two different places, so before you start the rule processor on your local computer, you should stop the rule-901 container on your server. You can do this from Docker Desktop (if it installed) or from the command-line on the server with
 
     ```
-    docker container stop tazama-rule-901-1
+    docker container stop rule-901
     ```
     
     With the container stopped, and back on your local computer, run the rule processor application in your Windows Command Prompt with the following command:

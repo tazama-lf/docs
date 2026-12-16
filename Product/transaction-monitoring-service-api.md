@@ -10,7 +10,7 @@
 
 ## Introduction
 
-![tazama-context-tmsapi](../images/tazama-context-tmsapi.png)
+![tazama-context-tmsapi](../images/tazama-context-tmsapi.drawio.svg)
 
 The purpose of Transaction Monitoring Service (TMS) API is to facilitate the submission of a transaction to the Tazama system so that the transaction can be evaluated for behavior that may indicate financial crime, including fraud and money laundering.
 

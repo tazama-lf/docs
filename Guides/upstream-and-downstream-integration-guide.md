@@ -11,7 +11,7 @@
 - [3. Message Egress](#3-message-egress)
   - [3.1. Event-flow rule processor output](#31-event-flow-rule-processor-output)
   - [3.2. Typology processor output](#32-typology-processor-output)
-  - [3.3	Transaction Aggregation and Decisioning processor (TADProc) output](#33transaction-aggregation-and-decisioning-processor-tadproc-output)
+  - [3.3. Event Adjudicator output](#33-event-adjudicator-output)
 
 ### 1.  Background
 
@@ -31,7 +31,7 @@ Each rule processor that receives the trigger payload from the Event Director ev
 
 The typology processor assigns a weighting to each rule outcome as it is received based on the rule's parent typologies' configurations. Once all the rule results for a specific typology have been received, the typology adds all the weighted scores together to form the typology score. The typology score can be evaluated against an "interdiction" threshold to determine if the client system should be instructed to block a transaction "in flight". The typology configuration also contains an investigation threshold that will trigger a review or investigation process at the end of the transaction evaluation.
 
-Once these three steps are complete, the evaluation of the transaction is wrapped up in the Transaction Aggregation and Decisioning Processor where the results from typologies are aggregated and reviewed to determine if an investigation alert should be sent to the Case Management System. If any typology had breached either its investigation or interdiction threshold, the system will trigger an investigation alert for that transaction.
+Once these three steps are complete, the evaluation of the transaction is wrapped up in the Event Adjudicator where the results from typologies are aggregated and reviewed to determine if an investigation alert should be sent to the Case Management System. If any typology had breached either its investigation or interdiction threshold, the system will trigger an investigation alert for that transaction. Whether the Event Adjudicator publishes the evaluation result, and for which statuses, depends on its `SUPPRESS_ALERTS` and `ALERTS_ONLY` settings (see [3.3. Event Adjudicator output](#33-event-adjudicator-output)).
 
 The Tazama system is provided as a software engine and as such is generally implemented as a back-end service that taps into transaction flows.
 
@@ -84,7 +84,7 @@ Rule processor results are appended directly to the message, but are then combin
 
 Evaluation results are delivered immediately when an evaluation decision is clear to deliver results as soon as possible. In other words, if we know the transaction should be blocked based on an operational condition, or if a typology threshold is breached, the result is delivered immediately without waiting for the evaluation of the entire transaction to be completed first. Because of the focus on immediate egress and depending on where in the flow a result is delivered, the result will only contain the information that was available at the time of the result's determination. In other words, when a rule processor delivers a result, there is no typology information yet, and if one typology threshold is breached, no information about adjacent typologies will be available yet either. 
 
-The only processor that is capable of delivering a complete evaluation result is the Transaction Aggregation and Decisioning Processor (TADProc) which will generate the alert that goes to the Case Management System.
+The only processor that is capable of delivering a complete evaluation result is the Event Adjudicator which will generate the alert that goes to the Case Management System.
 
 Tazama implements message relay from the system to external systems via a series of discrete point-to-point relay services. Each relay service is tasked to monitor a specific NATS subject and as soon as messages are posted to the subject, the message is relayed to the destination configured for that relay service.
 
@@ -402,7 +402,7 @@ The "typologyResult" object contains the result of the Typology Processor's eval
 
 The typology description is not included in the result and must be read from the typology configuration in the configuration database, or an equivalent list of values in the case management system.
 
-The "review" flag (true in this case) indicates that the result will also be sent to the case management system by the TADProc for review.
+The "review" flag (true in this case) indicates that the typology flagged the transaction for review. If any typology result has `review` set to `true`, the Event Adjudicator gives the final evaluation result a status of `ALRT`, and the result is sent to the case management system when the Event Adjudicator is configured to publish alerts (see [3.3. Event Adjudicator output](#33-event-adjudicator-output)).
 
 ```JSON
   "typologyResult": {
@@ -439,11 +439,11 @@ More detailed information about the Typology Processor can be found [here](https
 
 <div style="text-align: right"><a href="#top">Top</a></div>
 
-#### 3.3	Transaction Aggregation and Decisioning processor (TADProc) output
+#### 3.3. Event Adjudicator output
 
-The TADProc combines the results from all typologies into a final transaction evaluation result. If any of the typologies in the evaluation breached their thresholds, or if there had been any override conditions specified that suppressed the typology processor behaviour, the TADProc will generate an investigation alert that will be routed to a case management system.
+The Event Adjudicator combines the results from all typologies into a final transaction evaluation result. If any of the typologies in the evaluation breached their thresholds, or if there had been any override conditions specified that suppressed the typology processor behaviour, the Event Adjudicator will generate an investigation alert that will be routed to a case management system.
 
-An alert instruction is submitted to the "cms" relay service and contains the complete evaluation result for the submitted transaction, for example:
+The Event Adjudicator publishes the evaluation result to the NATS subject named by its `ALERT_PRODUCER` setting. When `ALERT_DESTINATION` is `tenant`, the Event Adjudicator appends the tenant identifier to the subject (`<ALERT_PRODUCER>-<tenantId>`). The published message contains the complete evaluation result for the submitted transaction, for example:
 
 Each message will contain a "transaction" object that records the message that was sent to Tazama and subsequently triggered an evaluation. Not all messages are evaluated; only messages where the "TxTp" value is represented in the network map will be evaluated - messages with an unlisted value will be ignored for evaluation purposes, though they will still be ingested as transaction history.
 
@@ -587,9 +587,15 @@ The "metaData" object contains the turn-around times for preceding processors an
 ```
 The "report" object contains the result of the complete evaluation of the transaction. The report provides all the information required to determine why the transaction was deemed suspicious, including the individual typology results. Each typology contains a "review" flag that, if true, indicates that the specific typology identified suspicious behaviour or that the event flow processor outcome resulted in a different outcome (block or override) to normal processing
 
-If the "status" of the report is "ALRT" (alert) then the TADProc will send the report to the case management system.
+The "status" of the report is "ALRT" (alert) if any typology result has `review` set to `true`, and "NALT" (no alert) otherwise. Two Event Adjudicator settings control which reports are published:
 
-If the "status" of the report is "NALT" (no alert) then the TADProc will not send a report to the case management system.
+| `SUPPRESS_ALERTS` | `ALERTS_ONLY` | Reports published |
+|---|---|---|
+| `true` | any | None |
+| `false` | `true` | "ALRT" reports only |
+| `false` | `false` | Both "ALRT" and "NALT" reports |
+
+A case management system that subscribes to the Event Adjudicator's subject receives "NALT" reports as well unless `ALERTS_ONLY` is `true`. The Tazama Stack deployment sets `SUPPRESS_ALERTS=true` by default, so no reports are published until `SUPPRESS_ALERTS` is set to `false`.
 
 ```JSON
   "report": {
@@ -638,6 +644,6 @@ If the "status" of the report is "NALT" (no alert) then the TADProc will not sen
   }
 ```
 
-More detailed information about the TADProc can be found [here](https://github.com/tazama-lf/transaction-aggregation-decisioning-processor) and [here](https://github.com/tazama-lf/docs?tab=readme-ov-file#35-transaction-aggregation-and-decisioning-processor-tadproc)
+More detailed information about the Event Adjudicator can be found [here](https://github.com/tazama-lf/event-adjudicator) and [here](https://github.com/tazama-lf/docs?tab=readme-ov-file#35-event-adjudicator)
 
 <div style="text-align: right"><a href="#top">Top</a></div>

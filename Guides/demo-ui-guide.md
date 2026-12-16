@@ -22,7 +22,7 @@
     - [Event Director (ED) Panel Overview](#event-director-ed-panel-overview)
     - [Rules Panel Overview](#rules-panel-overview)
     - [Typology Panel Overview](#typology-panel-overview)
-    - [TADPROC Panel Overview](#tadproc-panel-overview)
+    - [Event Adjudicator Panel Overview](#event-adjudicator-panel-overview)
   - [Evaluation result dashboard analysis](#evaluation-result-dashboard-analysis)
     - [Rule Panel Analysis](#rule-panel-analysis)
     - [Typology Panel Analysis](#typology-panel-analysis)
@@ -323,7 +323,7 @@ The exception to this is the EFRuP rule
 
 ![typology-panel](../images/demo-typology-panel.png)
 <br>
-The typology processor publishes a typology result for each completed typology onto the TADProc's NATS subscription subject to which the UI is subscribed. When the typology result is published by the typology processor, the UI reads and interprets the typology result and updates the typology's corresponding light on the dashboard. 
+The typology processor publishes a typology result for each completed typology onto the Event Adjudicator's NATS subscription subject to which the UI is subscribed. When the typology result is published by the typology processor, the UI reads and interprets the typology result and updates the typology's corresponding light on the dashboard. 
 
 - If the typology result value is less than alert threshold value, the typology light is set to green
 -  If the typology result value is greater than or equal to the alert threshold value, but less than the interdiction threshold value (if it exists), the typology light is set to orange
@@ -331,22 +331,22 @@ The typology processor publishes a typology result for each completed typology o
 
 [Top](#top)
 
-#### TADPROC Panel Overview
+#### Event Adjudicator Panel Overview
 
 ![tadproc-panel-green](../images/demo-tadproc-panel.png)
 <br>
-The Transaction Aggregation and Decisioning Processor (TADPROC) publishes a completed evaluation result onto the TADROC's publishing/CMS subscription subject on NATS to which the UI is subscribed. When the evaluation result is published by the TADProc, the UI reads and interprets the evaluation result and updates the TADProc light on the dashboard. 
-- If the report status is `ALRT` (alert), the TADProc light is set to red
-- If the report status is `NALT` (not alert), the TADProc light is set to green
+The Event Adjudicator publishes a completed evaluation result onto the Event Adjudicator's publishing/CMS subscription subject on NATS to which the UI is subscribed. When the evaluation result is published by the Event Adjudicator, the UI reads and interprets the evaluation result and updates the Event Adjudicator light on the dashboard. 
+- If the report status is `ALRT` (alert), the Event Adjudicator light is set to red
+- If the report status is `NALT` (not alert), the Event Adjudicator light is set to green
 
 ![tadproc-panel-red](../images/demo-tadproc-red.png)
 <br>
-If the interdiction is overridden, the TADProc light will flash green and red and the text `interdiction overridden` will be displayed below the TADProc light.
+If the interdiction is overridden, the Event Adjudicator light will flash green and red and the text `interdiction overridden` will be displayed below the Event Adjudicator light.
 <br>
 
 ![tadproc-panel-override](../images/demo-tadproc-override.png)
 
-If the transaction is blocked, the TADProc light will be amber (if the report status is not alert) or red (if the report status is alert) and the text `blocked` will be displayed below the TADProc light.
+If the transaction is blocked, the Event Adjudicator light will be amber (if the report status is not alert) or red (if the report status is alert) and the text `blocked` will be displayed below the Event Adjudicator light.
 <br>
 
 ![tadproc-panel-override](../images/demo-tadproc-block.png)

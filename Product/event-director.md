@@ -14,7 +14,7 @@
 
 # The Event Director
 
-![tazama-context-event-director](../images/tazama-context-event-director.png)
+![tazama-context-event-director](../images/tazama-context-event-director.drawio.svg)
 
 The foundation of the Tazama Transaction Monitoring service is its ability to evaluate incoming transactions for financial crime behaviors through the execution of a number of conditional statements (rules) that are then combined into typologies that describe the nature of the financial crime that the system is trying to detect. 
 

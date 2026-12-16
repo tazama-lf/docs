@@ -66,7 +66,7 @@ Configuration documents can be uploaded to the system using the ArangoDB API dep
 
 The core detection capability within the system is distributed across three distinct steps in the end-to-end evaluation flow.
 
-![Tazama context end to end](../images/tazama-context-end-to-end.png)
+![Tazama context end to end](../images/tazama-context-end-to-end.drawio.svg)
 
 Once data is ingested into the transaction history by the TMS API, the Event Director performs an initial "triage" step to determine if the transaction should be inspected by the system, and in what way. At the moment this is a very simple decision based on the transaction type only (i.e. pain.001, pain.013, pacs.008 and pacs.002), though we envisage that the decision-making here can be more complex in the future by inspecting attributes contained in the message. For now, the ED uses the transaction type to select the typologies that are to be evaluated and triggers the rules required by the typologies. The default configuration of the system only evaluates the pacs.002 as the trigger payload for the rule processors and typologies. The ED routing is configured via a network map that defines the hierarchy of typologies and rules. While not directly influenced by a calibration process at present, the behavior of existing rules and typologies may result in changes to the scope of the evaluation defined in the network map. Some rules or typologies may be deemed to be ineffective in the current configuration and removed or recomposed, and new rules or typologies may be added as new behaviors emerge.
 
@@ -78,7 +78,7 @@ The typology processor assigns a weighting to each rule outcome as it is receive
 
 ![Tazama rule and typology processor](../images/tazama-rule-and-typology-processor.drawio.svg)
 
-Once these three steps are complete, the evaluation of the transaction is wrapped up in the Transaction Aggregation and Decisioning Processor where the results from typologies are aggregated and reviewed to determine if an investigation alert should be sent to the Case Management System. If any typology had breached either its investigation or interdiction threshold, the transaction will trigger an alert.
+Once these three steps are complete, the evaluation of the transaction is wrapped up in the Event Adjudicator where the results from typologies are aggregated and reviewed to determine if an investigation alert should be sent to the Case Management System. If any typology had breached either its investigation or interdiction threshold, the transaction will trigger an alert.
 
 The evaluation process accommodates a number of different calibration levers that can be manipulated to alter the evaluation outcome.
 
@@ -599,8 +599,8 @@ The system also allows for separate thresholds for alerts and interdictions so t
 
 | **Option** | **Outcome** |
 | --- | --- |
-| Alert threshold only | An alert will be generated out of the Transaction Aggregation and Decisioning Processor (TADProc) if the alert threshold for a typology is breached. A single alert will be generated to cover all typologies that breached this threshold if any one of the typologies breached this threshold. |
-| Interdiction threshold only | An interdiction will be generated out of the typology processor if the interdiction threshold is breached. An alert will also be generated out of the TADProc once the evaluation of the transaction is complete, similar to if an alert threshold was breached. |
+| Alert threshold only | An alert will be generated out of the Event Adjudicator if the alert threshold for a typology is breached. A single alert will be generated to cover all typologies that breached this threshold if any one of the typologies breached this threshold. |
+| Interdiction threshold only | An interdiction will be generated out of the typology processor if the interdiction threshold is breached. An alert will also be generated out of the Event Adjudicator once the evaluation of the transaction is complete, similar to if an alert threshold was breached. |
 | Alert threshold and interdiction threshold | A typology that is configured with both an alert and an interdiction threshold will typically generate an alert only if the alert threshold is breached at a lower value and then may also interdiction the transaction if the interdiction threshold is breached at a higher value. |
 
 If a specific type of threshold is not required, the threshold should be omitted entirely. A typology configuration threshold value of 0 (zero) will always result in a breach of that typology.
@@ -724,9 +724,9 @@ The network map "header" contains metadata that describes the network map. The m
 
 The `messages` object is an array that contains information about the transactions that the system is expected to evaluate. Each element in the `messages` object contains the following attributes[^4]:
 
-*   `id` is the unique identifier for the Transaction Aggregation and Decisioning Processor (TADProc) that will be used to ultimately conclude the evaluation of a specific transaction. It is possible for a transaction to be routed to a unique TADProc that contains specialized functionality related to summarizing the transaction's results[^3]
+*   `id` is the unique identifier for the Event Adjudicator that will be used to ultimately conclude the evaluation of a specific transaction. It is possible for a transaction to be routed to a unique Event Adjudicator that contains specialized functionality related to summarizing the transaction's results[^3]
     
-*   `cfg` is the unique version of the deployed TADProc that will be used to conclude the evaluation of the transaction.
+*   `cfg` is the unique version of the deployed Event Adjudicator that will be used to conclude the evaluation of the transaction.
     
 *   `txTp` defines the transaction type for which the message element is intended. The `txTp` value here must match a corresponding `TxTp` attribute in the root of the incoming message. If no matching `txTp` attribute is found in the network map, the transaction will not be routed for evaluation and will simply be ignored by the Event Director.
     
@@ -834,7 +834,7 @@ Given a version number **MAJOR.MINOR.PATCH (99.999.9999)**, increment the:
 
 ## 3.2. Configuration version management of processors
 
-Every rule processor, typology processor and transaction aggregation and decisioning processor (TADProc) is guided by its own configuration document. The specific version of a configuration document that is required to operate a processor is defined in the network map when the evaluation routing is specified. When a processor receives an instruction from its predecessor in the evaluation flow, the processor checks the network map to determine which configuration document and version to use to perform its tasks.
+Every rule processor, typology processor and Event Adjudicator is guided by its own configuration document. The specific version of a configuration document that is required to operate a processor is defined in the network map when the evaluation routing is specified. When a processor receives an instruction from its predecessor in the evaluation flow, the processor checks the network map to determine which configuration document and version to use to perform its tasks.
 
 When a new version of a configuration document is required, the updated version must be deployed to the appropriate configuration collection in the configuration database.
 
@@ -1010,7 +1010,7 @@ In theory you can specify any kind of mathematical formula you like, but so far 
 
 As a general rule, we do not recommend overwriting an existing configuration with any changes, but rather you should create a new version of that configuration and then link the version into your evaluation flow through the network map. If you make changes to an existing configuration version, then any previous evaluations that were made with that version will be invalidated and their original results will not be repeatable, which could cause issues for auditing and enforcement actions.
 
-Note: You will need to restart the Event Director, Typology Processor, and Transaction Aggregation and Decisioning Processor to absorb the updated configuration documents.
+Note: You will need to restart the Event Director, Typology Processor, and Event Adjudicator to absorb the updated configuration documents.
 
 <div style="text-align: right">
     <a href="#configuration-management">Top</a>
@@ -1025,7 +1025,7 @@ At this point, you have created a new rule configuration, a new version of a typ
 As your final step, you will then change the active=true flag in the existing networkConfiguration to false and then the active=false flag in the new networkConfiguration to true.
 Only then will your new route be deployed and active.
 
-You will need to restart the Event Director, Typology Processor, and Transaction Aggregation and Decisioning Processor to absorb the updated configuration documents 
+You will need to restart the Event Director, Typology Processor, and Event Adjudicator to absorb the updated configuration documents 
 
 <div style="text-align: right">
     <a href="#configuration-management">Top</a>
@@ -1050,6 +1050,6 @@ NOTES:
    
 [^2]: An explicit version reference has been planned for development to make it easier for an operator to link an evaluation result to the specific originating network map.
     
-[^3]: In its default deployment, the system contains a single version of the "core" system processors (the typology processor and TADProc) at a time. Though it is possible to deploy and maintain multiple parallel versions of these processors and manage routing to these processors through the network map, this guide will only focus on singular core processors for now.
+[^3]: In its default deployment, the system contains a single version of the "core" system processors (the typology processor and the Event Adjudicator) at a time. Though it is possible to deploy and maintain multiple parallel versions of these processors and manage routing to these processors through the network map, this guide will only focus on singular core processors for now.
     
 [^4]: Before our implementation of NATS, Tazama processors were implemented as RESTful microservices. The `host` attributes in the network map contained the URL where the processors could be addressed. With our initial implementation of NATS, the routing information was moved into environment variables that were read into the processors when they were deployed, or restarted in the event of a processor failure. We have now removed the need to specify the host property for a processor - the routing is automatically determined from the network map at processor startup - see [https://github.com/tazama-lf/General-Issues/issues/310](https://github.com/tazama-lf/General-Issues/issues/310) for details.

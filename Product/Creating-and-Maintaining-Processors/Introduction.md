@@ -5,7 +5,7 @@
   - [Event Director](#event-director)
   - [Rules Processors](#rules-processors)
   - [Typology Processor](#typology-processor)
-  - [Transaction Aggregation and Decisioning Processor](#transaction-aggregation-and-decisioning-processor)
+  - [Event Adjudicator](#event-adjudicator)
   - [The Network Map](#the-network-map)
   - [General](#general)
   - [Messages](#messages)
@@ -35,7 +35,7 @@ See [Configuration Management](/Product/configuration-management.md)
 - Typology expression
 - Typology scoring
 
-## Transaction Aggregation and Decisioning Processor
+## Event Adjudicator
 
 - Typology routing information via a network map
 - Typology trigger information
@@ -47,7 +47,7 @@ Creating a new processor involves the development work to define the functioning
 
 The sections below will provide a detailed overview for the creation and maintenance of the evaluation processors.
 
-The overall process and dependencies for the creation of a new processor can be managed through the following steps. Assume, for the moment, that nothing (except the Event Director, Typology Processor, TADProc) currently exist and the Network Map is empty. We're implementing our first typology:
+The overall process and dependencies for the creation of a new processor can be managed through the following steps. Assume, for the moment, that nothing (except the Event Director, Typology Processor, Event Adjudicator) currently exist and the Network Map is empty. We're implementing our first typology:
 
 - Step 1: Create the transaction object in the Network Map
 - Step 2: Develop the Rule Processor(s)
@@ -75,12 +75,12 @@ Control of the routing of a transaction for evaluation is centralized in the Net
 ## Messages  
 
 1. At the root of the Network Map is a "messages" array of transaction objects ("transactions")
-2. The messages object contains the information that will allow the Event Director to route a transaction for evaluation and also to ultimately aggregate the evaluation results at the transaction level (by the Transaction Aggregation and Decisioning Processor)
-    1. **[message].id**: The Transaction Aggregation and Decisioning Processor name (e.g. "001") and version (e.g. "1.0.0") separated by an "@", i.e. "001@1.0.0"
+2. The messages object contains the information that will allow the Event Director to route a transaction for evaluation and also to ultimately aggregate the evaluation results at the transaction level (by the Event Adjudicator)
+    1. **[message].id**: The Event Adjudicator name (e.g. "001") and version (e.g. "1.0.0") separated by an "@", i.e. "001@1.0.0"
         1. The MVP will only focus on pacs.002 evaluations.
-        2. The design is intended to be flexible to allow for multiple concurrent variants and versions of the TADProc to be deployed in Tazama.
-    2. **[message].cfg**: the version of the configuration that would drive the behaviour of the Transaction Aggregation and Decisioning Processor for the transaction.
-        1. The config is intended to provide a final checkpoint for typology results and is generally optional. For the MVP, the TADProc will evaluation typologies against set thresholds (as defined in the transaction config) to trigger investigations through the Case Management Solution.
+        2. The design is intended to be flexible to allow for multiple concurrent variants and versions of the Event Adjudicator to be deployed in Tazama.
+    2. **[message].cfg**: the version of the configuration that would drive the behaviour of the Event Adjudicator for the transaction.
+        1. The config is intended to provide a final checkpoint for typology results and is generally optional. For the MVP, the Event Adjudicator will evaluation typologies against set thresholds (as defined in the transaction config) to trigger investigations through the Case Management Solution.
     3. **[transaction].txTp**: the ISO 20022 message definition ID for the message that will be evaluated in the typologies and rules defined in the Network Map under that transaction object.
 
 ## Typologies

@@ -64,4 +64,4 @@ During each step execution, an error can be thrown, which will result in the wor
 
 The workflow is designed to ensure a clean installation, testing, and reporting process for a Node.js application. It leverages GitHub Actions to automate the CI/CD pipeline, providing insights into the performance and behavior of the application with each push or pull request to the main branch.
 
-The link: [raw.githubusercontent.com/frmscoe/transaction-aggregation-decisioning-processor/main/.github/workflows/node.js.yml](https://raw.githubusercontent.com/frmscoe/transaction-aggregation-decisioning-processor/main/.github/workflows/node.js.yml)
+The link: [raw.githubusercontent.com/tazama-lf/event-adjudicator/main/.github/workflows/node.js.yml](https://raw.githubusercontent.com/tazama-lf/event-adjudicator/main/.github/workflows/node.js.yml)
